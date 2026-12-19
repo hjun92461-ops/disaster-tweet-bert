@@ -1,65 +1,66 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>灾害推文分类器 · BERT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: BERT-based Text Classification</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#162f47;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1020px;margin:0 auto;padding:40px 36px}header,.row,.out,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:18px;border-bottom:1px solid #d6dfe8}header b{display:flex;align-items:center;gap:10px;letter-spacing:1.2px;font-size:14px}svg{vertical-align:middle}#status{color:#276455;font-size:13px}h1{font-size:clamp(29px,4vw,38px);letter-spacing:.02em;line-height:1.25;margin:30px 0 9px}p{margin:0;color:#52677d}.panels{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin:26px 0 20px}section{border:1px solid #dce4ed;border-radius:18px;padding:24px;background:white;box-shadow:0 5px 16px #113a6406}label,h2{font-size:16px;font-weight:650;margin:0}textarea,button{font:inherit}textarea{color:#122c45;padding:14px 16px;background:#f8fafc;border:1px solid #cfdbe6;resize:vertical;border-radius:10px;width:100%;font-family:Arial,sans-serif;line-height:1.5;font-size:17px;margin:14px 0 10px;min-height:123px;display:block}button{cursor:pointer;color:#284359;transition:background .15s;border:1px solid #d7e1eb;border-radius:9px;background:#fff;font-size:14px;padding:7px 14px}button:hover{background:#eaf1fa}button:focus-visible,textarea:focus-visible{outline:3px solid #99bcff}button:disabled{cursor:wait;opacity:.62}#run{background:#1759cb;color:white;font-weight:600;border:none;padding:10px 24px}#run:hover{background:#1249ac}#clear{border:none;color:#54718c;font-size:14px;padding:3px 8px}#count,.foot{color:#65798c;font-size:13px}#result{font-weight:700;font-size:28px;line-height:1.3;margin:15px 0 24px;color:#1458ca}#result.empty{color:#6f8091;font-size:20px;line-height:1.8}.out{font-size:14px;margin:14px 0 6px;font-variant-numeric:tabular-nums}.track{height:9px;background:#e9eff5;border-radius:8px;overflow:hidden}.bar{height:100%;background:#2366dd;width:0;transition:width .35s;border-radius:8px}#negative{background:#15927e}.examples{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.examples span{font-weight:600;font-size:14px;margin-right:5px}.foot{margin-top:32px;padding-top:18px;border-top:1px solid #d6dfe8;align-items:flex-start;flex-wrap:wrap}.foot a{color:#32577b;text-underline-offset:4px}
-@media(max-width:730px){main{padding:22px 16px}.panels{grid-template-columns:1fr;margin-top:16px;gap:12px}h1{margin-top:20px}section{padding:18px}header b{font-size:12px}#status{font-size:12px}#result{margin:10px 0}.examples{gap:7px}.examples button{padding:6px 10px}.examples span{width:100%}.foot{margin-top:22px}}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:#1f2937;font:16px/1.5 "Source Sans 3","Source Sans Pro",Arial,sans-serif}
+main{width:91%;max-width:1168px;margin:22px auto}
+h1{font-size:29px;margin:0 0 36px;line-height:1.35;letter-spacing:-.5px}
+form,.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+section{background:#f9fafb;padding:10px;border-radius:10px;align-self:start}
+textarea,button,label{display:block;border-radius:9px;font:inherit;color:inherit;border:1px solid #e1e4ea;background:white}
+textarea{width:100%;padding:12px;resize:vertical;box-shadow:inset 0 2px 4px #0001,0 1px 3px #0001}
+.actions{margin-top:20px}
+button{cursor:pointer}
+.actions button{font-size:17px;font-weight:600;padding:11px 0;background:linear-gradient(155deg,#f4f5f7,#e5e7eb);color:#374151;box-shadow:0 1px 2px #0001}
+.actions #submit{border-color:#fed39a;color:#e75e13;background:linear-gradient(165deg,#ffedd5,#f4bf84)}
+button:hover{filter:brightness(.97)}
+label{color:#687181;padding:13px 14px;box-shadow:0 1px 3px #0001;margin-bottom:20px}
+#result{color:#1f2937;margin-top:9px;box-shadow:inset 0 2px 4px #0001}
+h2{margin:20px 0 9px;color:#687181;font-size:14px;font-weight:400}
+.example{text-align:left;padding:5px 10px;margin-bottom:10px;max-width:100%;color:#374151}
+@media(max-width:700px){form{grid-template-columns:1fr;gap:12px}h1{font-size:23px;margin-bottom:20px}label{margin:0}main{margin-top:16px}#tweet{min-height:120px}}
 </style>
 <main>
-<header><b><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1759cb"/><path d="M4 18H10L13 11L17 25L21 8L24 18H30" fill="none" stroke="white" stroke-width="2.1" stroke-linejoin="round"/></svg>BERT / NLP</b><span id="status" role="status">正在加载模型（约 22 MB）</span></header>
-<h1>灾害推文分类器</h1>
-<p>输入英文推文，判断它是否在描述灾害事件。所有预测均在当前浏览器中完成。</p>
-<div class="panels">
-<section><div class="row"><label for="tweet">英文推文</label><button id="clear">清空</button></div>
-<textarea id="tweet" rows="3" maxlength="800" placeholder="输入英文短文，或选择下方示例…">A wildfire forced hundreds of families to evacuate their homes in California.</textarea>
-<div class="row"><span id="count"></span><button id="run" disabled>开始分类　→</button></div></section>
-<section aria-live="polite"><h2>分类结果</h2><div id="result" class="empty">等待模型加载</div>
-<div class="out">1　灾害相关 <b id="p1">—</b></div><div class="track"><div class="bar" id="positive"></div></div>
-<div class="out">0　非灾害 <b id="p0">—</b></div><div class="track"><div class="bar" id="negative"></div></div>
-</section></div>
-<div class="examples"><span>试试这些例子</span><button>山火疏散</button><button>演唱会门票</button><button>地震报道</button><button>厨房里的“灾难”</button></div>
-<div class="foot"><span>模型得分仅反映文本分类倾向，无法核实事件真伪。</span><a href="https://github.com/hjun92461-ops/disaster-tweet-bert" target="_blank" rel="noopener">查看 GitHub 源码 ↗</a></div>
+<h1>Tutorial: BERT-based Text Classification</h1>
+<form>
+<section>
+<textarea id="tweet" aria-label="Input text" rows="2" placeholder="Insert your own prompt here..." required></textarea>
+<div class="actions"><button type="reset">Clear</button><button id="submit" type="submit">Submit</button></div>
+</section>
+<section><label>Output Label<textarea id="result" rows="1" readonly aria-live="polite"></textarea></label></section>
+</form>
+<h2><span aria-hidden="true">☷</span> Examples</h2>
+<button class="example">My last two weather pics from the storm on August 2nd. People packed up real fast after the temp dropped and winds picked up.</button>
+<button class="example">Lying Clinton sinking! Donald Trump singing: Let's Make America Great Again!</button>
 </main>
 <script>
-const $=id=>document.getElementById(id), input=$('tweet'), button=$('run');
-const examples=[input.value,"I just bought tickets for my favorite band's concert tonight!","The earthquake damaged several buildings and blocked the highway.","My kitchen is a disaster after baking cookies."];
-let ready=false,serial=0,failed=false;
-function reset(message){
-  serial++; $('count').textContent=input.value.length+' / 800';
-  $('result').className='empty'; $('result').textContent=message||(failed?'请刷新页面重试':ready?'等待分类':'等待模型加载');
-  $('p0').textContent=$('p1').textContent='—';
-  $('positive').style.width=$('negative').style.width='0%';
-  button.disabled=!ready;
-}
-function predict(){
-  reset('正在分析…');
-  if(!input.value.trim())return reset('请输入英文推文');
-  if(!ready)return reset();
-  button.disabled=true;
-  worker.postMessage({id:serial,text:input.value});
-}
-function fail(){failed=true;ready=false;$('status').textContent='模型加载失败';reset()}
+const input=document.querySelector('#tweet'),out=document.querySelector('#result'),form=document.querySelector('form');
 const worker=new Worker('bert.js');
+let ready=false,failed=false,id=0,waiting=false;
+function reset(){id++;waiting=false;out.value=''}
+function send(){waiting=false;worker.postMessage({id,text:input.value})}
+function fail(){failed=true;out.value='Model failed to load. Please refresh.'}
 worker.onerror=fail;
 worker.onmessage=({data:d})=>{
  if(d.failed)return fail();
- if(d.done){$('status').textContent='正在加载模型　'+d.done+'/4';return}
- if(d.ready){ready=true;$('status').textContent='●　模型已就绪';if(input.value.trim())predict();else reset();return}
- if(d.id!==serial)return;
- button.disabled=false;
- if(d.error)return reset('处理失败，请重试');
- if(d.p==null)return reset('请输入有效正文');
- $('result').className='';$('result').style.color=d.p>=0.5?'#1458ca':'#117968';
- $('result').textContent=d.p>=0.5?'灾害相关':'非灾害';
- $('positive').style.width=$('p1').textContent=(100*d.p).toFixed(2)+'%';
- $('negative').style.width=$('p0').textContent=(100*(1-d.p)).toFixed(2)+'%';
+ if(d.ready){ready=true;if(waiting)send();return}
+ if(d.id!==id)return;
+ out.value=d.error?'Please try again.':d.p==null?'Enter some text.':String(Number(d.p>=.5));
 };
-input.oninput=()=>{$('result').style.color='';reset()};
-$('clear').onclick=()=>{input.value='';input.oninput();input.focus()};
-button.onclick=predict;
-input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')predict()};
-document.querySelectorAll('.examples button').forEach((el,i)=>el.onclick=()=>{input.value=examples[i];predict()});
-reset();
-</script></html>
+form.onsubmit=e=>{
+ e.preventDefault(); reset();
+ if(failed)return fail();
+ if(!input.value.trim()){input.focus();return}
+ out.value=ready?'Processing…':'Loading model…';
+ if(ready)send();else waiting=true;
+};
+form.onreset=reset;
+input.oninput=reset;
+document.querySelectorAll('.example').forEach(btn=>btn.onclick=()=>{
+ reset();input.value=btn.textContent;input.focus();
+});
+</script>
+</html>
