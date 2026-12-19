@@ -4,35 +4,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorial: BERT-based Text Classification</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:white;color:#1f2937;font:16px/1.5 "Source Sans 3","Source Sans Pro",Arial,sans-serif}
-main{width:91%;max-width:1168px;margin:22px auto}
-h1{font-size:29px;margin:0 0 36px;line-height:1.35;letter-spacing:-.5px}
-form,.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-section{background:#f9fafb;padding:10px;border-radius:10px;align-self:start}
-textarea,button,label{display:block;border-radius:9px;font:inherit;color:inherit;border:1px solid #e1e4ea;background:white}
-textarea{width:100%;padding:12px;resize:vertical;box-shadow:inset 0 2px 4px #0001,0 1px 3px #0001}
-.actions{margin-top:20px}
-button{cursor:pointer}
-.actions button{font-size:17px;font-weight:600;padding:11px 0;background:linear-gradient(155deg,#f4f5f7,#e5e7eb);color:#374151;box-shadow:0 1px 2px #0001}
-.actions #submit{border-color:#fed39a;color:#e75e13;background:linear-gradient(165deg,#ffedd5,#f4bf84)}
-button:hover{filter:brightness(.97)}
-label{color:#687181;padding:13px 14px;box-shadow:0 1px 3px #0001;margin-bottom:20px}
-#result{color:#1f2937;margin-top:9px;box-shadow:inset 0 2px 4px #0001}
-h2{margin:20px 0 9px;color:#687181;font-size:14px;font-weight:400}
-.example{text-align:left;padding:5px 10px;margin-bottom:10px;max-width:100%;color:#374151}
-@media(max-width:700px){form{grid-template-columns:1fr;gap:12px}h1{font-size:23px;margin-bottom:20px}label{margin:0}main{margin-top:16px}#tweet{min-height:120px}}
+body { margin: 20px; background: white; color: black; font: 16px Arial, sans-serif; }
+h1 { font-size: 22px; margin: 0 0 20px; }
+form { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+textarea, button { box-sizing: border-box; font: inherit; color: black; border: 1px solid #888; border-radius: 0; padding: 6px; }
+textarea { display: block; width: 100%; margin: 6px 0 10px; background: white; }
+button { background: #eee; padding: 5px 16px; cursor: pointer; }
+h2 { font-size: 16px; margin: 20px 0 8px; }
+.example { display: block; background: white; text-align: left; margin: 5px 0; padding: 6px; width: 100%; }
+@media (max-width: 650px) { form { grid-template-columns: 1fr; } }
 </style>
 <main>
-<h1>Tutorial: BERT-based Text Classification</h1>
+<h1>BERT Text Classification</h1>
 <form>
 <section>
-<textarea id="tweet" aria-label="Input text" rows="2" placeholder="Insert your own prompt here..." required></textarea>
-<div class="actions"><button type="reset">Clear</button><button id="submit" type="submit">Submit</button></div>
+<label for="tweet">Input Text</label>
+<textarea id="tweet" rows="4" required></textarea>
+<button type="reset">Clear</button>
+<button id="submit" type="submit">Submit</button>
 </section>
-<section><label>Output Label<textarea id="result" rows="1" readonly aria-live="polite"></textarea></label></section>
+<section>
+<label for="result">Output Label</label>
+<textarea id="result" rows="4" readonly></textarea>
+</section>
 </form>
-<h2><span aria-hidden="true">☷</span> Examples</h2>
+<h2>Examples</h2>
 <button class="example">My last two weather pics from the storm on August 2nd. People packed up real fast after the temp dropped and winds picked up.</button>
 <button class="example">Lying Clinton sinking! Donald Trump singing: Let's Make America Great Again!</button>
 </main>
